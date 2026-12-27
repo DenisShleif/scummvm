@@ -89,7 +89,7 @@ jobs:
           mkdir scummvm-emi-macos-arm64
           mv ScummVM.app scummvm-emi-macos-arm64/
           cp dists/emi/INSTALL.md scummvm-emi-macos-arm64/
-          ditto -c -k --keepParent scummvm-emi-macos-arm64 scummvm-emi-macos-arm64.zip
+          ditto -c -k --norsrc --noextattr --noacl --keepParent scummvm-emi-macos-arm64 scummvm-emi-macos-arm64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: scummvm-emi-macos-arm64
