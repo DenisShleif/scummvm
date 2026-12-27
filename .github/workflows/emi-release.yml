@@ -83,7 +83,9 @@ jobs:
       - name: Assemble app bundle
         run: dists/emi/package-macos.sh "$PWD" "$PWD"
       - name: Verify bundle
-        run: ls ScummVM.app/Contents/Resources/monkey4-patch.m4b
+        run: |
+          ls ScummVM.app/Contents/Resources/monkey4-patch.m4b
+          ls ScummVM.app/Contents/Resources/shaders/emi_background.vertex
       - name: Package
         run: |
           mkdir scummvm-emi-macos-arm64

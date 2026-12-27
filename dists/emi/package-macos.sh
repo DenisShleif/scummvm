@@ -19,6 +19,8 @@ cp "$src/icons/scummvm.icns" "$res/"
 cp "$src"/gui/themes/*.zip "$src"/gui/themes/*.dat "$res/"
 cp "$data"/{achievements.dat,classicmacfonts.dat,encoding.dat,macgui.dat} \
   "$data"/{helpdialog.zip,grim-patch.lab,monkey4-patch.m4b} "$res/"
+mkdir -p "$res/shaders"
+cp "$src"/engines/grim/shaders/* "$res/shaders/"
 cp "$build/scummvm" "$app/Contents/MacOS/scummvm"
 strip "$app/Contents/MacOS/scummvm"
 
