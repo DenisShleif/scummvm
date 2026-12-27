@@ -1,0 +1,114 @@
+name: EMI release
+
+on:
+  push:
+    tags:
+      - 'emi-*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  ENGINES: grim,monkey4
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            git make diffutils
+            mingw-w64-x86_64-toolchain mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-sdl3 mingw-w64-x86_64-zlib
+            mingw-w64-x86_64-libmad mingw-w64-x86_64-freetype
+            mingw-w64-x86_64-libpng mingw-w64-x86_64-libjpeg-turbo
+            zip
+      - name: Configure
+        run: ./configure --disable-all-engines --enable-engine=$ENGINES --prefer-sdl3
+      - name: Verify configuration
+        run: |
+          grep -q '^ENABLE_MONKEY4 = 1' config.mk
+          grep -q '^USE_MAD = 1' config.mk
+      - name: Build
+        run: make -j$(nproc)
+      - name: Package
+        run: |
+          strip scummvm.exe
+          out=scummvm-emi-windows-x64
+          mkdir -p "$out"
+          cp scummvm.exe dists/emi/INSTALL.md "$out/"
+          ldd scummvm.exe | grep -i mingw64 | awk '{print $3}' | xargs -I{} cp {} "$out/"
+          cp gui/themes/*.zip gui/themes/*.dat "$out/"
+          cd dists/engine-data
+          cp achievements.dat classicmacfonts.dat encoding.dat macgui.dat helpdialog.zip \
+            grim-patch.lab monkey4-patch.m4b "../../$out/"
+          cd ../..
+          zip -r "$out.zip" "$out"
+      - name: Verify package
+        run: |
+          ls scummvm-emi-windows-x64 | grep -qi '^SDL3.dll$'
+          ls scummvm-emi-windows-x64 | grep -qi 'mad'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scummvm-emi-windows-x64
+          path: scummvm-emi-windows-x64.zip
+
+  macos:
+    name: macOS arm64
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install libraries
+        run: brew install sdl3 mad freetype libpng jpeg-turbo dylibbundler
+      - name: Configure
+        run: |
+          ./configure --disable-all-engines --enable-engine=$ENGINES --prefer-sdl3 \
+            --with-mad-prefix="$(brew --prefix mad)"
+      - name: Verify configuration
+        run: |
+          grep -q '^ENABLE_MONKEY4 = 1' config.mk
+          grep -q '^USE_MAD = 1' config.mk
+      - name: Build
+        run: make -j$(sysctl -n hw.logicalcpu) scummvm
+      - name: Assemble app bundle
+        run: dists/emi/package-macos.sh "$PWD" "$PWD"
+      - name: Verify bundle
+        run: ls ScummVM.app/Contents/Resources/monkey4-patch.m4b
+      - name: Package
+        run: |
+          mkdir scummvm-emi-macos-arm64
+          mv ScummVM.app scummvm-emi-macos-arm64/
+          cp dists/emi/INSTALL.md scummvm-emi-macos-arm64/
+          ditto -c -k --keepParent scummvm-emi-macos-arm64 scummvm-emi-macos-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scummvm-emi-macos-arm64
+          path: scummvm-emi-macos-arm64.zip
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/emi-')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --notes "ScummVM with the EMI font fix (PR #7905). See INSTALL.md inside each zip."
