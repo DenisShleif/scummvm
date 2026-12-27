@@ -48,13 +48,19 @@ https://github.com/DenisShleif/scummvm/releases.
 Both copies share one settings file, so a game you add in one appears in the
 other.
 
-## 3. Add the games
+## 3. Add the Escape from Monkey Island update
+
+1. Download https://downloads.scummvm.org/frs/extras/patches/MonkeyUpdate.exe.
+2. Move `MonkeyUpdate.exe` into the `monkey4` folder. Do not run it. ScummVM
+   reads it from there.
+
+## 4. Add the games
 
 1. Start **ScummVM**.
 2. Hold **Shift** and click **Mass Add...**.
 3. Choose the `scummvm_games` folder and click **Choose**.
 
-## 4. Set the extra path for The Secret of Monkey Island
+## 5. Set the extra path for The Secret of Monkey Island
 
 1. Select **The Secret of Monkey Island** and click **Edit Game...**.
 2. Open the **Paths** tab.
@@ -63,7 +69,7 @@ other.
 
 Without this the game has no music.
 
-## 5. Play
+## 6. Play
 
 Start every game from **ScummVM**, except Escape from Monkey Island. Start that
 one from **ScummVM EMI**.
