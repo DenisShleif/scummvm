@@ -111,3 +111,5 @@ That is 3 files, so no extra approval is needed under the 3-file rule.
 - `docs/EMI-INSTALL.md` was dropped. The only install guide is `dists/emi/INSTALL.md`,
   which covers both ScummVM builds and all games and is shipped in the EMI zips.
   To publish a build, push a tag: `git tag emi-N && git push origin emi-N`.
+- `INSTALL.md` is no longer shipped inside the release zips. It is shared once,
+  alongside the game zips. `dists/emi/INSTALL.md` is the master copy.
