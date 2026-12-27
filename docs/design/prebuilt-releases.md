@@ -108,3 +108,6 @@ That is 3 files, so no extra approval is needed under the 3-file rule.
   `dists/emi/package-macos.sh` and the removal of `BUILD.md`. `BUILD.md` was
   never tracked by git (the `/build*` rule in `.gitignore` matches it on a
   case-insensitive filesystem), so it is left on disk and not part of any commit.
+- `docs/EMI-INSTALL.md` was dropped. The only install guide is `dists/emi/INSTALL.md`,
+  which covers both ScummVM builds and all games and is shipped in the EMI zips.
+  To publish a build, push a tag: `git tag emi-N && git push origin emi-N`.
