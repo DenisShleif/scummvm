@@ -45,7 +45,7 @@ jobs:
           strip scummvm.exe
           out=scummvm-emi-windows-x64
           mkdir -p "$out"
-          cp scummvm.exe dists/emi/INSTALL.md "$out/"
+          cp scummvm.exe "$out/"
           ldd scummvm.exe | grep -i ucrt64 | awk '{print $3}' | xargs -I{} cp {} "$out/"
           cp /ucrt64/bin/SDL3.dll "$out/"
           cp gui/themes/*.zip gui/themes/*.dat "$out/"
@@ -90,7 +90,6 @@ jobs:
         run: |
           mkdir scummvm-emi-macos-arm64
           mv ScummVM.app scummvm-emi-macos-arm64/
-          cp dists/emi/INSTALL.md scummvm-emi-macos-arm64/
           ditto -c -k --norsrc --noextattr --noacl --keepParent scummvm-emi-macos-arm64 scummvm-emi-macos-arm64.zip
       - uses: actions/upload-artifact@v4
         with:
@@ -117,5 +116,5 @@ jobs:
             gh release create "$GITHUB_REF_NAME" dist/*.zip \
               --repo "$GITHUB_REPOSITORY" \
               --title "$GITHUB_REF_NAME" \
-              --notes "ScummVM with the EMI font fix (PR #7905). See INSTALL.md inside each zip."
+              --notes "ScummVM with the EMI font fix (PR #7905)."
           fi
